@@ -6,7 +6,7 @@ import { trackCover } from '../covers.js';
 
 let track = null;
 const modal = () => bootstrap.Modal.getOrCreateInstance('#exportModal');
-const plain = (t) => !t.studio || (!t.studio.segs && JSON.stringify(t.studio.fx) === '{}');
+const plain = (t) => !t.studio || (!t.studio.segs && !t.studio.tune && JSON.stringify(t.studio.fx) === '{}');
 
 export async function coverBytes(t) {
   const blob = t.coverId ? await store.getBlob(t.coverId) : null;

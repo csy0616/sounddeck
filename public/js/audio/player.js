@@ -3,6 +3,8 @@ import * as edl from './edl.js';
 import { buildGraph, defaults, shape, renderFx } from './effects.js';
 import { decode, resample } from './codec.js';
 import { stretch } from './stretch.js';
+import { retuned } from './tune.js';
+import { isTuned, tunedLength } from './pitch.js';
 import { getBlob } from '../store.js';
 import { renderDemo } from '../demo.js';
 
@@ -34,7 +36,7 @@ Object.defineProperties(player, Object.getOwnPropertyDescriptors({
     try {
       const main = track.demo && !track.audioId ? await renderDemo(track.demo.n) : await decode(await need(track.audioId));
       if (mine !== token) return null;
-      const project = { track, main, sources: { main: channels(main) }, segs: edl.whole(main.length), fx: { ...defaults(), ...(track.studio?.fx || {}) }, beat: track.studio?.beat || null, flat: null, out: null };
+      const project = { track, main, sources: { main: channels(main) }, segs: edl.whole(tunedLength(main.length, main.sampleRate, track.studio?.tune)), fx: { ...defaults(), ...(track.studio?.fx || {}) }, beat: track.studio?.beat || null, tune: withPlaces(track.studio?.tune), voice: null, flat: null, out: null };
       for (const src of new Set((track.studio?.segs || []).map((s) => s.src))) {
         if (src && src !== 'main') project.sources[src] = channels(await resample(await decode(await need(src)), main.sampleRate));
       }
@@ -94,16 +96,16 @@ Object.defineProperties(player, Object.getOwnPropertyDescriptors({
   async retime({ tempo = this.project.fx.tempo, key = this.project.fx.key }) { return this.rebuild(this.project.segs, { tempo, key }); },
 
   // 편집 목록이나 템포가 바뀌었을 때 소리를 다시 만든다. 준비되는 동안은 이전 소리가 계속 난다.
-  async rebuild(segs, patch = {}) {
+  async rebuild(segs, patch = {}, tune = this.project.tune) {
     const p = this.project;
     const mine = ++token;
     setBusy('소리를 바꾸는 중');
     try {
-      const next = { ...p, segs, fx: { ...p.fx, ...patch } };
+      const next = { ...p, segs, tune, fx: { ...p.fx, ...patch } };
       await prepare(next, p);
       if (mine !== token) return false;
       const t = this.time;
-      Object.assign(p, { segs, flat: next.flat, out: next.out, fx: { ...p.fx, ...patch } });
+      Object.assign(p, { segs, tune, voice: next.voice, flat: next.flat, out: next.out, fx: { ...p.fx, ...patch } });
       this.position = Math.min(t, this.duration);
       if (this.loop && this.loop[1] > this.duration) this.loop = null;
       if (this.playing) startVoice(this.position);
@@ -115,6 +117,8 @@ Object.defineProperties(player, Object.getOwnPropertyDescriptors({
   },
 }));
 
+// 음표에 길이와 자리가 생기기 전에 저장한 편집도 읽는다.
+const withPlaces = (tune) => tune && { ...tune, notes: tune.notes.map((n) => ({ a: n.s, b: n.e, l: 0, t: 0, c: 0, ...n })) };
 const channels = (buffer) => Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
 const toBuffer = (list, rate) => {
   const b = new AudioBuffer({ length: Math.max(1, list[0].length), numberOfChannels: list.length, sampleRate: rate });
@@ -130,9 +134,12 @@ function setBusy(text) { player.busy = text; emit('busy'); }
 
 async function prepare(p, old) {
   const rate = p.main.sampleRate;
-  if (old && old.segs === p.segs) p.flat = old.flat;
-  else if (edl.isWhole(p.segs, p.main.length)) p.flat = p.main;
-  else p.flat = toBuffer(edl.render(p.segs, p.sources, Math.max(...Object.values(p.sources).map((s) => s.length))), rate);
+  // 음정 보정은 자르기보다 먼저 원본에 적용한다. 고친 음표가 없으면 원본을 그대로 쓴다.
+  if (!old || old.tune !== p.tune) p.voice = isTuned(p.tune) ? await retuned(p.main, p.tune) : null;
+  const sources = p.voice ? { ...p.sources, main: p.voice } : p.sources;
+  if (old && old.segs === p.segs && old.voice === p.voice) p.flat = old.flat;
+  else if (edl.isWhole(p.segs, tunedLength(p.main.length, rate, p.tune))) p.flat = p.voice ? toBuffer(p.voice, rate) : p.main;
+  else p.flat = toBuffer(edl.render(p.segs, sources, Math.max(...Object.values(p.sources).map((s) => s.length))), rate);
   const { tempo, key } = p.fx;
   p.out = tempo === 1 && key === 0 ? p.flat : toBuffer(await stretch(channels(p.flat), rate, tempo, key), rate);
 }

@@ -95,3 +95,5 @@ input[type=range]{accent-color:var(--pick);width:100%}
 .err{color:var(--rec);font-size:14px;margin:8px 0 0}
 .toast{--bs-toast-max-width:340px;font-size:14.5px}
 .app.dragging::after{content:"놓으면 보관함에 추가돼요";position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1f57abd9;color:#fff;font-size:26px;font-weight:700;pointer-events:none}
+.keys h3{font-size:14px;font-weight:700;margin:0 0 6px}.keys dl{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:14px;margin:0 0 18px}
+.keys dt{font-weight:600}.keys dd{margin:0;color:var(--soft)}

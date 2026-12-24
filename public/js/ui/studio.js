@@ -7,6 +7,9 @@ import { decode, resample, encodeWav } from '../audio/codec.js';
 import { detectBpm } from '../audio/bpm.js';
 import { trackCover } from '../covers.js';
 import { openExport } from './export.js';
+import { openInfo } from './info.js';
+import { isTuned, tunedLength } from '../audio/pitch.js';
+import { copyNotes, cutNotes, drawTune, initTune, nudge, openTune, paintTune, pasteNotes, pickAll, pickNone, resetPicked } from './tune.js';
 
 let sel = [0, 0];
 let win = [0, 1]; // 화면에 보이는 구간(초)
@@ -16,6 +19,7 @@ let index = -1;
 let clip = null;
 let snap = false;
 let metronome = false;
+let mode = 'wave'; // wave: 파형, tune: 음정
 
 const HOP = 256;
 const project = () => player.project;
@@ -39,20 +43,22 @@ const knob = (k) => { const [label, min, max, step] = KNOBS[k]; return `<label c
 const seg = (key, items) => `<div class="seg" data-seg="${key}">${items.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
 const check = (key, label) => `<label class="chk me-3"><input type="checkbox" id="fx-${key}" data-fx="${key}"> ${label}</label>`;
 
-export async function openStudio(track) {
+export async function openStudio(track, view = mode) {
+  setMode(view);
   location.hash = '#studio';
   try { await player.load(track); } catch (err) { toast(err.message, true); }
 }
 
 export function showStudio() {
   const on = Boolean(project());
+  if (on && mode === 'tune' && !project().pitch) openTune();
   $('#studioEmpty').hidden = on;
   $('#studioBody').hidden = !on;
   if (on) requestAnimationFrame(() => { paintAll(); });
 }
 
 // 되돌리기는 편집 목록과 효과 값을 함께 기억한다. 소리 데이터는 복사하지 않는다.
-const snapshot = () => ({ segs: project().segs, fx: project().fx, beat: project().beat });
+const snapshot = () => ({ segs: project().segs, fx: project().fx, beat: project().beat, tune: project().tune });
 function commit() {
   history = history.slice(0, index + 1);
   history.push(snapshot());
@@ -64,24 +70,26 @@ function commit() {
 async function travel(step) {
   if (!history[index + step]) return;
   index += step;
-  const { segs, fx, beat } = history[index];
-  await apply(segs, fx);
+  const { segs, fx, beat, tune } = history[index];
+  await apply(segs, fx, tune);
   project().beat = beat;
   persist();
   paintAll();
 }
-async function apply(segs, fx) {
+async function apply(segs, fx, tune = project().tune) {
   const p = project();
-  if (segs === p.segs && fx.tempo === p.fx.tempo && fx.key === p.fx.key) await player.setFx(fx);
-  else await player.rebuild(segs, fx);
+  if (segs === p.segs && tune === p.tune && fx.tempo === p.fx.tempo && fx.key === p.fx.key) await player.setFx(fx);
+  else await player.rebuild(segs, fx, tune);
 }
 
+const mainLength = (p, tune = p.tune) => tunedLength(p.main.length, p.main.sampleRate, tune);
 let saveTimer = 0;
 function persist() {
   clearTimeout(saveTimer);
   const p = project();
-  const untouched = edl.isWhole(p.segs, p.main.length);
-  p.track.studio = untouched && isNeutral(p.fx) && !p.beat ? null : { segs: untouched ? null : p.segs, fx: p.fx, beat: p.beat };
+  const untouched = edl.isWhole(p.segs, mainLength(p));
+  const tune = isTuned(p.tune) ? p.tune : null;
+  p.track.studio = untouched && isNeutral(p.fx) && !p.beat && !tune ? null : { segs: untouched ? null : p.segs, fx: p.fx, beat: p.beat, tune };
   p.track.duration = player.duration / p.fx.tempo;
   saveTimer = setTimeout(() => store.saveTrack(p.track, { quiet: true }).catch((err) => toast(err.message, true)), 500);
 }
@@ -180,14 +188,22 @@ function trace(g, c, from, to, w, mid, amp) {
   }
   g.stroke();
 }
+function setMode(next) {
+  mode = next;
+  $$('#deckMode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === mode));
+  $('#wave').hidden = $('#editOps').hidden = $('#timeFields').hidden = mode === 'tune';
+  $('#tune').hidden = $('#tuneBar').hidden = mode !== 'tune';
+}
 function draw() {
   if (!project() || !peaks || document.body.dataset.view !== 'studio') return;
-  const [g, w, h] = fit($('#wave'));
+  const [g, w, h] = fit($(mode === 'tune' ? '#tune' : '#wave'));
   const x = (t) => ((t - win[0]) / (win[1] - win[0])) * w;
   const top = 20, lane = (h - top) / peaks.length;
-  if (hasSel()) { g.fillStyle = '#27518f'; g.fillRect(x(sel[0]), top, x(sel[1]) - x(sel[0]), h - top); }
-  drawGrid(g, x, h, top, w);
-  peaks.forEach((_, c) => {
+  const tuning = mode === 'tune';
+  if (tuning) drawTune(g, w, h, () => drawGrid(g, x, h, top, w));
+  if (hasSel() && !tuning) { g.fillStyle = '#27518f'; g.fillRect(x(sel[0]), top, x(sel[1]) - x(sel[0]), h - top); }
+  if (!tuning) drawGrid(g, x, h, top, w);
+  if (!tuning) peaks.forEach((_, c) => {
     const mid = top + lane * (c + 0.5);
     g.strokeStyle = '#2d3135'; g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
     g.strokeStyle = '#dfe6b4';
@@ -198,7 +214,7 @@ function draw() {
   const unit = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((u) => (u / span) * w > 74) || 1200;
   g.fillStyle = '#aab0b6'; g.font = '13px Pretendard,sans-serif';
   for (let t = Math.ceil(win[0] / unit) * unit; t < win[1]; t += unit) { g.fillRect(x(t), 14, 1, 6); g.fillText(fmt(t, unit < 1 ? 2 : 0), x(t) + 4, 14); }
-  if (hasSel()) { g.fillStyle = '#7fb0ff'; g.fillRect(x(sel[0]) - 1, top, 2, h); g.fillRect(x(sel[1]) - 1, top, 2, h); }
+  if (hasSel() && !tuning) { g.fillStyle = '#7fb0ff'; g.fillRect(x(sel[0]) - 1, top, 2, h); g.fillRect(x(sel[1]) - 1, top, 2, h); }
   g.fillStyle = '#ff5147'; g.fillRect(x(player.time) - 1, top - 6, 2, h);
 
   const [o, ow, oh] = fit($('#overview'));
@@ -267,6 +283,7 @@ function paintControls() {
   $('#undo').disabled = index <= 0;
   $('#redo').disabled = index >= history.length - 1;
   paintTimes();
+  if (mode === 'tune') paintTune();
 }
 function updateLoop() { player.setLoop($('#stLoop').checked && hasSel() ? [...sel] : null); paintTimes(); }
 
@@ -310,7 +327,7 @@ function tickMetronome() {
   g.gain.setValueAtTime(0.35, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
   o.connect(g).connect(ctx.destination); o.start(when); o.stop(when + 0.06);
 }
-const snapped = (t) => { const b = project().beat; if (!snap || !b) return t; const step = 60 / b.bpm; return clamp(b.offset + Math.round((t - b.offset) / step) * step, 0, player.duration); };
+const snapped = (t, free = false) => { const b = project().beat; if (!snap || !b) return t; const step = 60 / b.bpm; return clamp(b.offset + Math.round((t - b.offset) / step) * step, 0, free ? Infinity : player.duration); };
 
 function buildRacks() {
   $('#presets').innerHTML = PRESETS.map(([name], i) => `<button type="button" data-preset="${i}">${name}</button>`).join('');
@@ -414,19 +431,46 @@ export function initStudio() {
   addEventListener('keydown', (e) => {
     if (document.body.dataset.view !== 'studio' || !project() || e.target.closest('input:not([type=range]):not([type=checkbox]),textarea,select,.modal')) return;
     const mod = e.ctrlKey || e.metaKey;
-    const name = mod ? { z: e.shiftKey ? 'redo' : 'undo', y: 'redo', c: 'copy', v: 'paste', a: 'all' }[e.key.toLowerCase()] : { Delete: 'delete', Backspace: 'delete' }[e.key];
+    const name = mod ? { KeyZ: e.shiftKey ? 'redo' : 'undo', KeyY: 'redo', KeyX: 'cut', KeyC: 'copy', KeyV: 'paste', KeyA: 'all' }[e.code] : { Delete: 'delete', Backspace: 'delete' }[e.code]; // 한글 입력 상태에서도 되도록 글쇠 위치로 판별한다.
+    if (mode === 'tune' && !['undo', 'redo'].includes(name)) {
+      const move = !mod && { ArrowUp: 1, ArrowDown: -1 }[e.code];
+      const fn = { copy: copyNotes, cut: cutNotes, paste: pasteNotes }[name] || (name === 'delete' ? resetPicked : name === 'all' ? pickAll : e.code === 'Escape' ? pickNone : move && e.target.type !== 'range' ? () => nudge(e.shiftKey ? move * 0.1 : move) : null);
+      if (fn) { e.preventDefault(); if (!player.busy) fn(); }
+      return;
+    }
     if (!name) return;
     e.preventDefault();
-    if (name === 'undo') travel(-1); else if (name === 'redo') travel(1); else run(name);
+    if (name === 'undo') travel(-1); else if (name === 'redo') travel(1); else if (name === 'cut') { run('copy'); run('delete'); } else run(name);
   });
   const resize = new ResizeObserver(() => draw());
   resize.observe(wave);
+  resize.observe($('#tune'));
+  $('#deckMode').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; setMode(v); if (v === 'tune') openTune(); else draw(); };
+  initTune({
+    view: () => win,
+    redraw: draw,
+    snap: snapped,
+    commit: async (tune) => {
+      const p = project();
+      const before = mainLength(p), after = mainLength(p, tune);
+      // 음표가 곡의 끝을 넘어가면 그만큼 곡도 길어진다.
+      const segs = p.segs.map((s, i) => (i === p.segs.length - 1 && s.src === 'main' && !s.rev && s.e === before ? { ...s, e: after } : s));
+      try {
+        if (!await player.rebuild(after === before ? p.segs : segs, {}, tune)) return false;
+        commit();
+        return true;
+      } catch (err) { toast(err.message, true); return false; }
+    },
+  });
+  setMode('wave');
 
   $('#stReset').onclick = async () => {
-    if (!await ask({ title: '원본으로 되돌릴까요?', text: '자르기와 효과가 모두 풀려요. 되돌리기로 다시 가져올 수 있어요.', ok: '원본으로' })) return;
-    await apply(edl.whole(project().main.length), defaults());
+    if (!project().track.studio) { toast('이미 원본 그대로예요.'); return; }
+    if (!await ask({ title: '원본으로 되돌릴까요?', text: '자르기와 음정, 효과가 모두 풀려요. 되돌리기로 다시 가져올 수 있어요.', ok: '원본으로' })) return;
+    await apply(edl.whole(project().main.length), defaults(), null);
     sel = [0, 0]; updateLoop(); commit();
   };
+  $('#stInfo').onclick = () => openInfo([project().track.id]);
   $('#stExport').onclick = () => openExport(project().track);
   $('#stCopy').onclick = async () => {
     const p = project();
@@ -438,7 +482,7 @@ export function initStudio() {
       const audioId = await store.putBlob(new Blob([encodeWav(out, 32)], { type: 'audio/wav' }));
       const { title, artist, album, albumArtist, genre, composer, date, lyrics, coverId } = { ...p.track, title: name };
       const demo = p.track.demo && { ...p.track.demo, n: null };
-      await store.saveTrack(store.newTrack({ title, artist, album, albumArtist, genre, composer, date, lyrics: p.fx.tempo === 1 && edl.isWhole(p.segs, p.main.length) ? lyrics : lyrics.replace(/^(\[[\d:.]+\])+/gm, ''), coverId, audioId, duration: out.duration, demo }));
+      await store.saveTrack(store.newTrack({ title, artist, album, albumArtist, genre, composer, date, lyrics: p.fx.tempo === 1 && edl.isWhole(p.segs, p.main.length) && !p.tune?.len ? lyrics : lyrics.replace(/^(\[[\d:.]+\])+/gm, ''), coverId, audioId, duration: out.duration, demo }));
       toast('보관함에 새 곡으로 저장했어요.');
     } catch (err) { toast(err.message, true); } finally { player.busy = ''; paintBusy(); }
   };

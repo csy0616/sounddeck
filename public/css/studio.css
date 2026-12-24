@@ -33,3 +33,14 @@
 .eq input{writing-mode:vertical-lr;direction:rtl;width:26px;height:130px;margin:4px auto}
 .eq output,.eq label{display:block;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+
+/* 음정 화면 */
+.deck,.st-head img,.edit-bar label{user-select:none}
+#tune{height:360px;margin-top:6px;touch-action:none}
+.edit-bar .seg{margin:0;flex-wrap:nowrap}
+.tune-bar{padding:12px 18px 6px}.tune-bar .edit-ops{padding:10px 0}
+#tuneInfo{margin:0 0 10px;font-size:16px;font-weight:600}
+.tune-row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14.5px}
+.tune-row label{display:flex;gap:8px;align-items:center;white-space:nowrap}.tune-row input{width:120px}.tune-row select{width:auto}
+.tune-row output{min-width:42px;font-variant-numeric:tabular-nums;font-weight:600}
+.edit-ops button:disabled{opacity:.45}

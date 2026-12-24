@@ -140,6 +140,6 @@ export function initRecorder() {
     window.lastExport = file;
     if (await saveFile(`${safeName(t.title)}.${kind}`, file)) toast('파일로 저장했고 보관함에도 넣었어요.');
   });
-  $('#recEdit').onclick = (e) => lock(e.currentTarget, async () => { const t = await keep(); drop(); await openStudio(t); });
+  for (const [id, view] of [['#recEdit', 'wave'], ['#recTune', 'tune']]) $(id).onclick = (e) => lock(e.currentTarget, async () => { const t = await keep(); drop(); await openStudio(t, view); });
   addEventListener('beforeunload', (e) => { if (rec || (take && !take.track)) e.preventDefault(); });
 }

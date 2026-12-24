@@ -27,10 +27,19 @@ export async function openLibrary(nextUser) {
   return persistent;
 }
 
-export const newTrack = (fields) => ({
+// 사용자가 고칠 수 있는 곡 정보
+const INFO = ['title', 'artist', 'album', 'albumArtist', 'genre', 'composer', 'date', 'trackNo', 'trackTotal', 'disc', 'discTotal', 'catalogNo', 'lyrics', 'coverId'];
+export const infoOf = (t) => Object.fromEntries(INFO.map((key) => [key, t[key] ?? (key === 'coverId' ? null : '')]));
+
+// origin은 보관함에 처음 넣었을 때의 정보다. 나중에 원래대로 되돌릴 때 쓴다.
+export function newTrack(fields) {
+  const t = { ...blank(), ...fields };
+  return { ...t, origin: infoOf(t) };
+}
+const blank = () => ({
   id: uid(), title: '제목 없음', artist: '', album: '', albumArtist: '', genre: '', composer: '', date: '',
   trackNo: '', trackTotal: '', disc: '', discTotal: '', catalogNo: '', lyrics: '',
-  duration: 0, addedAt: Date.now(), updatedAt: Date.now(), audioId: null, coverId: null, demo: null, studio: null, ...fields,
+  duration: 0, addedAt: Date.now(), updatedAt: Date.now(), audioId: null, coverId: null, demo: null, studio: null,
 });
 
 export async function saveTracks(list, { touch = true, quiet = false } = {}) {
@@ -59,7 +68,7 @@ export async function removeTracks(ids, { remote = true } = {}) {
   }
   changed();
 }
-export const blobIds = (t) => [t.audioId, t.coverId, ...(t.studio?.segs || []).map((s) => s.src)].filter((id) => id && id !== 'main');
+export const blobIds = (t) => [t.audioId, t.coverId, t.origin?.coverId, ...(t.studio?.segs || []).map((s) => s.src)].filter((id) => id && id !== 'main');
 
 export async function savePlaylist(p, { touch = true, quiet = false } = {}) {
   const item = { id: uid(), name: '새 플레이리스트', trackIds: [], createdAt: Date.now(), updatedAt: Date.now(), ...p };

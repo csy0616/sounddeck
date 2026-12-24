@@ -13,7 +13,7 @@ function toRow(t) {
   return [
     ...Object.entries(TEXT).map(([key, [, max]]) => String(t[key] ?? '').slice(0, max)),
     Number.isFinite(t.duration) ? t.duration : 0, uuidOrNull(t.audioId), uuidOrNull(t.coverId),
-    JSON.stringify({ studio: t.studio ?? null, demo: t.demo ?? null }), time(t.addedAt), time(t.updatedAt),
+    JSON.stringify({ studio: t.studio ?? null, demo: t.demo ?? null, origin: t.origin ?? null }), time(t.addedAt), time(t.updatedAt),
   ];
 }
 function toTrack(row) {

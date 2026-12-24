@@ -10,12 +10,13 @@
         <p class="fine">이미지를 끌어다 놓거나 붙여넣어도 돼요.</p>
       </div>
       <div class="info-fields" id="infoFields"></div>
+      <p class="fine info-lyrics" id="infoMany" hidden>고친 칸만 모든 곡에 적용돼요. 제목과 가사, 트랙 번호는 곡마다 다르니 한 곡씩 골라서 고치세요.</p>
       <div class="info-lyrics">
         <div class="d-flex justify-content-between align-items-center"><label for="f-lyrics">가사</label><button type="button" class="linkish" id="stampBtn">지금 재생 시간 넣기</button></div>
         <textarea class="form-control" id="f-lyrics" rows="9" placeholder="가사를 적어 주세요. 줄 앞에 [00:12.50]처럼 시간이 있으면 노래에 맞춰 움직여요."></textarea>
       </div>
     </div>
-    <div class="modal-footer"><button type="button" class="btn btn-metal" data-bs-dismiss="modal">취소</button><button class="btn btn-primary">저장</button></div>
+    <div class="modal-footer"><button type="button" class="btn btn-metal me-auto" id="infoReset">처음 정보로 되돌리기</button><button type="button" class="btn btn-metal" data-bs-dismiss="modal">취소</button><button class="btn btn-primary">저장</button></div>
   </form></div>
 </div>
 
@@ -61,5 +62,21 @@
     <div class="modal-body"><p>음원은 이 브라우저에만 있어요. 방문 기록을 지우거나 오래 열지 않으면 브라우저가 지울 수 있으니 가끔 백업해 두세요.</p>
       <button class="btn btn-primary w-100 mb-2" id="bkSave">보관함 전체를 파일로 저장</button>
       <button class="btn btn-metal w-100" id="bkLoad">백업 파일에서 복원</button><input type="file" id="bkFile" accept=".zip" hidden></div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="keysModal" tabindex="-1" aria-labelledby="keysHead" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title" id="keysHead">단축키</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button></div>
+    <div class="modal-body keys">
+      <h3>어디서나</h3>
+      <dl><dt>Space</dt><dd>재생, 일시정지</dd><dt>Ctrl+I</dt><dd>곡이나 앨범 정보 편집</dd><dt>Ctrl+F</dt><dd>보관함 검색</dd><dt>Ctrl+O</dt><dd>음악 파일 추가</dd><dt>Ctrl+←, Ctrl+→</dt><dd>이전 곡, 다음 곡</dd></dl>
+      <h3>보관함</h3>
+      <dl><dt>F2</dt><dd>고른 곡의 제목 고치기</dd><dt>Tab</dt><dd>고치는 중에 다음 칸으로</dd><dt>Delete</dt><dd>곡 지우기 (플레이리스트에서는 빼기)</dd><dt>Ctrl+Z, Ctrl+Y</dt><dd>정보 편집 되돌리기, 다시 실행</dd><dt>Ctrl+A</dt><dd>모두 고르기</dd><dt>↑, ↓</dt><dd>위아래 곡 고르기</dd><dt>Shift+↑, Shift+↓</dt><dd>이어서 여러 곡 고르기</dd><dt>Enter</dt><dd>고른 곡 재생 (더블클릭도 돼요)</dd><dt>Esc</dt><dd>고르기 풀기</dd></dl>
+      <h3>스튜디오</h3>
+      <dl><dt>Delete</dt><dd>선택한 구간 지우기</dd><dt>Ctrl+X, C, V</dt><dd>잘라내기, 복사, 붙여넣기</dd><dt>Ctrl+A</dt><dd>전체 고르기</dd><dt>Ctrl+Z, Ctrl+Y</dt><dd>되돌리기, 다시 실행</dd></dl>
+      <h3>스튜디오의 음정 화면</h3>
+      <dl><dt>Ctrl+C, X, V</dt><dd>음표 복사, 잘라내기, 붙여넣기</dd><dt>↑, ↓</dt><dd>고른 음표를 반음씩 옮기기</dd><dt>Shift+↑, Shift+↓</dt><dd>0.1반음씩 옮기기</dd><dt>Delete</dt><dd>고른 음표 원래대로</dd><dt>Ctrl+A, Esc</dt><dd>모두 고르기, 고르기 풀기</dd></dl>
+    </div>
   </div></div>
 </div>

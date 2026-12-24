@@ -10,6 +10,7 @@ import { initRecorder } from './ui/recorder.js';
 import { initConverter } from './ui/converter.js';
 import { initImport } from './ui/import.js';
 import { initAuth, restoreSession } from './ui/auth.js';
+import { initShortcuts } from './ui/shortcuts.js';
 import { player } from './audio/player.js';
 
 const VIEWS = { songs: 'library', albums: 'library', studio: 'studio', record: 'record', convert: 'convert' };
@@ -25,17 +26,12 @@ function route() {
 }
 
 async function boot() {
-  initLibrary(); initInfo(); initTransport(); initStudio(); initExport(); initRecorder(); initConverter(); initImport(); initAuth();
-  $$('.side a[data-view]').forEach((a) => a.addEventListener('click', () => { lib.playlist = null; if (location.hash === a.hash) route(); }));
+  initLibrary(); initInfo(); initTransport(); initStudio(); initExport(); initRecorder(); initConverter(); initImport(); initAuth(); initShortcuts();
+  $$('.side a[data-view]').forEach((a) => a.addEventListener('click', () => { lib.playlist = null; lib.album = null; if (location.hash === a.hash) route(); }));
   $('#playlists').addEventListener('click', () => setTimeout(route));
   $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
   $('#sideShade').onclick = () => $('#side').classList.remove('open');
   addEventListener('hashchange', route);
-  addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || e.target.closest('input,textarea,select,button,a,.modal,audio')) return;
-    e.preventDefault();
-    $('#playBtn').click();
-  });
   const user = hasServer ? await restoreSession() : null;
   const kept = await store.openLibrary(user);
   if (!user && !store.tracks.size && !(await store.getKv('seeded'))) {

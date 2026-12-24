@@ -5,7 +5,8 @@
       <img id="stCover" alt="">
       <div class="st-name"><h1 id="stTitle"></h1><p id="stSub"></p></div>
       <div class="st-out">
-        <button class="btn btn-metal" id="stReset">원본으로</button>
+        <button class="btn btn-metal" id="stInfo">곡 정보</button>
+        <button class="btn btn-metal" id="stReset">원본으로 되돌리기</button>
         <button class="btn btn-metal" id="stCopy">새 곡으로 저장</button>
         <button class="btn btn-primary" id="stExport">MP3로 내보내기</button>
       </div>
@@ -13,14 +14,16 @@
     <div class="deck">
       <canvas id="overview" height="44" aria-label="전체 파형"></canvas>
       <canvas id="wave" height="220" tabindex="0" aria-label="파형. 드래그해서 구간을 고르세요"></canvas>
+      <canvas id="tune" height="360" aria-label="음정. 음표를 위아래로 끌어서 고치세요" hidden></canvas>
       <div class="deck-busy" id="stBusy" hidden><span class="spinner-border spinner-border-sm"></span> <span id="stBusyText">처리 중</span></div>
     </div>
     <div class="edit-bar">
+      <div class="seg" id="deckMode"><button type="button" data-v="wave">파형</button><button type="button" data-v="tune">음정</button></div>
       <div class="grp">
         <button class="tbtn big" id="stPlay" aria-label="재생"><svg><use href="#i-play"/></svg></button>
         <label class="chk"><input type="checkbox" id="stLoop"> 구간 반복</label>
       </div>
-      <div class="grp times">
+      <div class="grp times" id="timeFields">
         <label>시작 <input id="selA" inputmode="decimal" value="0:00.00"></label>
         <label>끝 <input id="selB" inputmode="decimal" value="0:00.00"></label>
         <button class="btn btn-sm btn-metal" data-ed="all">전체</button>
@@ -36,6 +39,20 @@
     <div class="edit-ops" id="editOps">
       <button data-ed="trim">선택만 남기기</button><button data-ed="delete">선택 삭제</button><button data-ed="copy">복사</button><button data-ed="paste">붙여넣기</button><button data-ed="silence">무음</button><button data-ed="fadein">페이드 인</button><button data-ed="fadeout">페이드 아웃</button><button data-ed="louder">크게</button><button data-ed="quieter">작게</button><button data-ed="normalize">볼륨 맞추기</button><button data-ed="reverse">거꾸로</button><button data-ed="append">다른 소리 이어붙이기</button>
       <input type="file" id="appendFile" accept="audio/*,video/*" hidden>
+    </div>
+    <div class="tune-bar" id="tuneBar" hidden>
+      <p id="tuneInfo" role="status">음정을 찾는 중이에요.</p>
+      <div class="tune-row">
+        <label>조 <select class="form-select form-select-sm" id="tuneKey"></select></label>
+        <button type="button" class="linkish" id="tuneKeyFind">조 자동으로 찾기</button>
+        <label>맞추는 세기 <input type="range" id="tunePower" min="0" max="100" value="100"><output id="tunePowerOut"></output></label>
+        <label>떨림 줄이기 <input type="range" id="tuneCalm" min="0" max="100" value="0"><output id="tuneCalmOut"></output></label>
+        <button type="button" class="btn btn-sm btn-primary" id="tuneAuto">전체 자동으로 맞추기</button>
+      </div>
+      <div class="edit-ops">
+        <button type="button" id="tuneCopy">복사</button><button type="button" id="tuneCut">잘라내기</button><button type="button" id="tunePaste">붙여넣기</button><button type="button" id="tuneUp">반음 올리기</button><button type="button" id="tuneDown">반음 내리기</button><button type="button" id="tuneSplit">음표 나누기</button><button type="button" id="tuneJoin">음표 합치기</button><button type="button" id="tuneReset">음정 모두 원래대로</button>
+      </div>
+      <p class="fine">음표를 위아래로 끌면 음이 바뀌고, 양쪽 끝을 옆으로 끌면 길이가 바뀌어요. 붙여넣기는 빨간 재생 위치에 들어가고, 그 자리에 있던 소리를 덮어써요. Alt를 누른 채 끌면 더 잘게 움직이고, 더블클릭하면 가까운 음에 맞춰져요. 목소리 하나만 담긴 녹음에서 써 주세요. 반주가 섞인 노래는 음정을 제대로 찾지 못해요.</p>
     </div>
     <div class="presets"><h2>한 번에 적용</h2><div id="presets"></div></div>
     <div class="racks">
