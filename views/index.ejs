@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<body data-base="<%= base %>" data-server="<%= hasServer ? 1 : 0 %>">
+  <%- include('partials/icons') %>
+  <div class="app">
+    <%- include('partials/navbar') %>
+    <%- include('partials/sidebar') %>
+    <main class="main" id="main">
+      <%- include('partials/library') %>
+      <%- include('partials/studio') %>
+      <%- include('partials/recorder') %>
+      <%- include('partials/converter') %>
+    </main>
+  </div>
+  <%- include('partials/dialogs') %>
+<%- include('partials/footer') %>

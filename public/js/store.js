@@ -1,0 +1,108 @@
+// 보관함 상태. 화면은 이 모듈만 보고, 저장은 IndexedDB와 (로그인했다면) 서버로 나간다.
+import * as db from './db.js';
+import { uid } from './common.js';
+
+export const events = new EventTarget();
+export const tracks = new Map();
+export const playlists = new Map();
+let user = null;
+let sync = null; // sync.js가 로그인했을 때 끼워 넣는다.
+
+export const currentUser = () => user;
+export const setSync = (fn) => { sync = fn; };
+const changed = () => events.dispatchEvent(new Event('change'));
+const notifySync = (kind, item) => sync?.(kind, item);
+
+export async function openLibrary(nextUser) {
+  user = nextUser;
+  const persistent = await db.openDb(user ? `user-${user.id}` : 'guest');
+  tracks.clear();
+  playlists.clear();
+  (await db.all('tracks')).forEach((t) => tracks.set(t.id, t));
+  (await db.all('playlists')).forEach((p) => playlists.set(p.id, p));
+  coverUrls.forEach((url) => URL.revokeObjectURL(url));
+  coverUrls.clear();
+  await Promise.all([...new Set([...tracks.values()].map((t) => t.coverId).filter(Boolean))].map(loadCover));
+  changed();
+  return persistent;
+}
+
+export const newTrack = (fields) => ({
+  id: uid(), title: '제목 없음', artist: '', album: '', albumArtist: '', genre: '', composer: '', date: '',
+  trackNo: '', trackTotal: '', disc: '', discTotal: '', catalogNo: '', lyrics: '',
+  duration: 0, addedAt: Date.now(), updatedAt: Date.now(), audioId: null, coverId: null, demo: null, studio: null, ...fields,
+});
+
+export async function saveTracks(list, { touch = true, quiet = false } = {}) {
+  for (const t of list) {
+    if (touch) t.updatedAt = Date.now();
+    await db.put('tracks', t.id, t);
+    tracks.set(t.id, t);
+    if (touch) notifySync('track', t);
+  }
+  if (!quiet) changed();
+}
+export const saveTrack = (t, opts) => saveTracks([t], opts);
+
+export async function removeTracks(ids, { remote = true } = {}) {
+  const gone = ids.map((id) => tracks.get(id)).filter(Boolean);
+  for (const t of gone) {
+    tracks.delete(t.id);
+    await db.del('tracks', t.id);
+    if (remote) notifySync('track-delete', t);
+  }
+  const used = new Set([...tracks.values()].flatMap(blobIds));
+  for (const id of new Set(gone.flatMap(blobIds))) if (!used.has(id)) await db.del('blobs', id);
+  for (const p of playlists.values()) {
+    const next = p.trackIds.filter((id) => !ids.includes(id));
+    if (next.length !== p.trackIds.length) await savePlaylist({ ...p, trackIds: next }, { quiet: true });
+  }
+  changed();
+}
+export const blobIds = (t) => [t.audioId, t.coverId, ...(t.studio?.segs || []).map((s) => s.src)].filter((id) => id && id !== 'main');
+
+export async function savePlaylist(p, { touch = true, quiet = false } = {}) {
+  const item = { id: uid(), name: '새 플레이리스트', trackIds: [], createdAt: Date.now(), updatedAt: Date.now(), ...p };
+  if (touch) item.updatedAt = Date.now();
+  playlists.set(item.id, item);
+  await db.put('playlists', item.id, item);
+  if (touch) notifySync('playlist', item);
+  if (!quiet) changed();
+  return item;
+}
+export async function removePlaylist(id, { remote = true } = {}) {
+  const p = playlists.get(id);
+  playlists.delete(id);
+  await db.del('playlists', id);
+  if (remote && p) notifySync('playlist-delete', p);
+  changed();
+}
+
+export async function putBlob(blob, id = uid()) {
+  await db.put('blobs', id, blob);
+  return id;
+}
+export const getBlob = (id) => db.get('blobs', id);
+export const getKv = (key) => db.get('kv', key);
+export const setKv = (key, value) => db.put('kv', key, value);
+
+const coverUrls = new Map();
+export const coverUrl = (id) => coverUrls.get(id);
+export async function loadCover(id) {
+  if (coverUrls.has(id)) return;
+  const blob = await getBlob(id);
+  if (blob) coverUrls.set(id, URL.createObjectURL(blob));
+}
+
+export const albumKey = (t) => (t.album ? `${t.albumArtist || t.artist}\u0000${t.album}` : `single\u0000${t.id}`);
+export function albums(list = [...tracks.values()]) {
+  const map = new Map();
+  for (const t of list) {
+    const key = albumKey(t);
+    if (!map.has(key)) map.set(key, { key, title: t.album || t.title, artist: t.albumArtist || t.artist, tracks: [] });
+    map.get(key).tracks.push(t);
+  }
+  const no = (v) => parseInt(v, 10) || 999;
+  map.forEach((a) => a.tracks.sort((x, y) => no(x.disc) - no(y.disc) || no(x.trackNo) - no(y.trackNo) || x.title.localeCompare(y.title)));
+  return [...map.values()].sort((a, b) => a.artist.localeCompare(b.artist, 'ko') || a.title.localeCompare(b.title, 'ko'));
+}

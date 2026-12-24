@@ -1,0 +1,65 @@
+<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoHead" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="infoForm">
+    <div class="modal-header"><h2 class="modal-title" id="infoHead">곡 정보</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button></div>
+    <div class="modal-body info">
+      <div class="info-cover">
+        <button type="button" id="coverPick" aria-label="앨범 커버 바꾸기"><img id="infoCover" alt="앨범 커버"><span>커버 바꾸기</span></button>
+        <input type="file" id="coverFile" accept="image/*" hidden>
+        <button type="button" class="linkish" id="coverClear">커버 지우기</button>
+        <label class="chk"><input type="checkbox" id="coverAlbum" checked> 같은 앨범 전체에 적용</label>
+        <p class="fine">이미지를 끌어다 놓거나 붙여넣어도 돼요.</p>
+      </div>
+      <div class="info-fields" id="infoFields"></div>
+      <div class="info-lyrics">
+        <div class="d-flex justify-content-between align-items-center"><label for="f-lyrics">가사</label><button type="button" class="linkish" id="stampBtn">지금 재생 시간 넣기</button></div>
+        <textarea class="form-control" id="f-lyrics" rows="9" placeholder="가사를 적어 주세요. 줄 앞에 [00:12.50]처럼 시간이 있으면 노래에 맞춰 움직여요."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-metal" data-bs-dismiss="modal">취소</button><button class="btn btn-primary">저장</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exHead" aria-hidden="true">
+  <div class="modal-dialog"><form class="modal-content" id="exportForm">
+    <div class="modal-header"><h2 class="modal-title" id="exHead">내보내기</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button></div>
+    <div class="modal-body">
+      <label class="form-label" for="exName">파일 이름</label><input class="form-control mb-3" id="exName">
+      <label class="form-label" for="exFormat">형식</label>
+      <select class="form-select mb-3" id="exFormat"><option value="mp3-320">MP3 320kbps</option><option value="mp3-256">MP3 256kbps</option><option value="mp3-192">MP3 192kbps</option><option value="mp3-128">MP3 128kbps</option><option value="wav-24">WAV 24비트 (무압축)</option><option value="wav-16">WAV 16비트 (무압축)</option></select>
+      <p class="fine" id="exNote">커버, 제목, 가사, 발매일, 트랙 번호가 MP3 안에 함께 들어가요.</p>
+      <div class="progress" id="exProg" hidden><div class="progress-bar" id="exBar"></div></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-metal" data-bs-dismiss="modal">닫기</button><button class="btn btn-primary" id="exGo">만들기</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authHead" aria-hidden="true">
+  <div class="modal-dialog modal-sm"><form class="modal-content" id="authForm">
+    <div class="modal-header"><h2 class="modal-title" id="authHead">로그인</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button></div>
+    <div class="modal-body">
+      <p class="fine" id="authIntro">로그인하면 곡 정보와 플레이리스트가 계정에 저장돼요. 음원 파일은 이 기기에 남아요.</p>
+      <div id="authNameRow" hidden><label class="form-label" for="authName">이름</label><input class="form-control mb-2" id="authName" autocomplete="nickname" maxlength="40"></div>
+      <label class="form-label" for="authEmail">이메일</label><input class="form-control mb-2" type="email" id="authEmail" autocomplete="email" required>
+      <label class="form-label" for="authPw">비밀번호</label><input class="form-control" type="password" id="authPw" autocomplete="current-password" minlength="8" required>
+      <p class="err" id="authErr" role="alert"></p>
+    </div>
+    <div class="modal-footer"><button type="button" class="linkish me-auto" id="authSwap">회원가입</button><button class="btn btn-primary" id="authGo">로그인</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="askModal" tabindex="-1" aria-labelledby="askHead" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered"><form class="modal-content" id="askForm">
+    <div class="modal-header"><h2 class="modal-title" id="askHead"></h2></div>
+    <div class="modal-body"><p id="askText"></p><input class="form-control" id="askInput" maxlength="80" aria-labelledby="askHead"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-metal" data-bs-dismiss="modal">취소</button><button class="btn btn-primary" id="askOk">확인</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="backupModal" tabindex="-1" aria-labelledby="bkHead" aria-hidden="true">
+  <div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title" id="bkHead">백업과 복원</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button></div>
+    <div class="modal-body"><p>음원은 이 브라우저에만 있어요. 방문 기록을 지우거나 오래 열지 않으면 브라우저가 지울 수 있으니 가끔 백업해 두세요.</p>
+      <button class="btn btn-primary w-100 mb-2" id="bkSave">보관함 전체를 파일로 저장</button>
+      <button class="btn btn-metal w-100" id="bkLoad">백업 파일에서 복원</button><input type="file" id="bkFile" accept=".zip" hidden></div>
+  </div></div>
+</div>

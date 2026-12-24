@@ -1,0 +1,18 @@
+<nav class="side" id="side" aria-label="보관함 메뉴">
+  <h2>보관함</h2>
+  <a href="#songs" data-view="songs"><svg><use href="#i-note"/></svg>노래<em id="songCount"></em></a>
+  <a href="#albums" data-view="albums"><svg><use href="#i-disc"/></svg>앨범</a>
+  <h2>만들기</h2>
+  <a href="#studio" data-view="studio"><svg><use href="#i-wave"/></svg>스튜디오</a>
+  <a href="#record" data-view="record"><svg><use href="#i-mic"/></svg>녹음</a>
+  <a href="#convert" data-view="convert"><svg><use href="#i-convert"/></svg>MP3 변환</a>
+  <h2>플레이리스트 <button id="newPlaylist" aria-label="플레이리스트 만들기"><svg><use href="#i-plus"/></svg></button></h2>
+  <div id="playlists"></div>
+  <div class="side-foot">
+    <button class="btn btn-sm btn-metal w-100" id="importBtn">음악 파일 추가</button>
+    <button class="linkish" id="backupBtn">백업과 복원</button>
+    <p id="storageNote"></p>
+  </div>
+  <input type="file" id="importFile" multiple accept="audio/*,video/mp4,video/quicktime,video/webm,.mp3,.m4a,.mp4,.wav,.flac,.ogg,.aac,.mov,.webm" hidden>
+</nav>
+<div class="side-shade" id="sideShade"></div>

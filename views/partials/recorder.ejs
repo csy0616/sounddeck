@@ -1,0 +1,27 @@
+<section class="view" id="view-record" hidden>
+  <div class="recorder">
+    <h1>녹음</h1>
+    <canvas id="recWave" height="180" aria-label="녹음 파형"></canvas>
+    <div class="rec-time" id="recTime">0:00.0</div>
+    <div class="rec-btns">
+      <button class="rec-btn" id="recBtn" aria-label="녹음 시작"><i></i></button>
+      <button class="btn btn-metal" id="recPause" hidden>일시정지</button>
+    </div>
+    <p class="rec-hint" id="recHint">버튼을 누르면 마이크 권한을 묻고 녹음을 시작해요.</p>
+    <div class="rec-opts">
+      <label>용도 <select class="form-select form-select-sm" id="recMode"><option value="music">노래와 악기 (원음 그대로)</option><option value="voice">말소리 (잡음 줄이기)</option></select></label>
+      <label>마이크 <select class="form-select form-select-sm" id="recDevice"><option value="">기본 마이크</option></select></label>
+    </div>
+    <div class="rec-done" id="recDone" hidden>
+      <label>제목 <input class="form-control" id="recTitle"></label>
+      <audio id="recAudio" controls></audio>
+      <label>음질 <select class="form-select" id="recQuality"><option value="mp3-320">MP3 320kbps (가장 좋은 MP3)</option><option value="mp3-256">MP3 256kbps</option><option value="mp3-192">MP3 192kbps</option><option value="mp3-128">MP3 128kbps (작은 파일)</option><option value="wav-24">WAV 24비트 (무압축)</option></select></label>
+      <div>
+        <button class="btn btn-primary" id="recMp3">파일로 저장</button>
+        <button class="btn btn-metal" id="recEdit">보관함에 넣고 편집</button>
+        <button class="linkish" id="recDrop">버리기</button>
+      </div>
+    </div>
+    <p class="rec-alt" id="recAlt" hidden>이 화면에서는 마이크를 쓸 수 없어요. <button class="linkish" id="recFileBtn">녹음 파일 불러오기</button><input type="file" id="recFile" accept="audio/*" capture hidden></p>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+<section class="view" id="view-convert" hidden>
+  <div class="converter">
+    <h1>MP3 변환</h1>
+    <button class="drop" id="convDrop"><svg><use href="#i-convert"/></svg><strong>MP4, 음성 녹음, 음악 파일을 여기에 놓거나 눌러서 고르세요</strong><span>MP4, MOV, M4A, WAV, FLAC, OGG, WebM, AAC. 파일은 이 기기 밖으로 나가지 않아요.</span></button>
+    <input type="file" id="convFile" multiple accept="audio/*,video/*,.m4a,.mp4,.mov,.webm,.ogg,.flac" hidden>
+    <div class="conv-opts">
+      <label>형식 <select class="form-select" id="convFormat"><option value="mp3-320">MP3 320kbps (가장 좋은 MP3)</option><option value="mp3-256">MP3 256kbps</option><option value="mp3-192">MP3 192kbps</option><option value="mp3-128">MP3 128kbps (작은 파일)</option><option value="wav-24">WAV 24비트 (무압축)</option><option value="wav-16">WAV 16비트 (무압축)</option></select></label>
+      <button class="btn btn-primary" id="convGo" disabled>변환하기</button>
+    </div>
+    <ul class="conv-list" id="convList"></ul>
+    <p class="fine">낮은 음질의 파일을 320kbps로 바꿔도 이미 사라진 소리는 돌아오지 않아요.</p>
+  </div>
+</section>

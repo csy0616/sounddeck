@@ -1,0 +1,12 @@
+/* 녹음 */
+.recorder,.converter{max-width:820px;margin:0 auto;padding:24px 20px 60px}
+.recorder{text-align:center}
+#recWave{width:100%;height:180px;background:#0b0c0d;border-radius:8px;margin-top:16px;display:block}
+.rec-time{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;margin:12px 0}
+.rec-btns{display:flex;justify-content:center;align-items:center;gap:16px}
+.rec-btn{width:84px;height:84px;border-radius:50%;border:1px solid var(--metal-line);background:linear-gradient(var(--metal-1),var(--metal-2));display:grid;place-items:center;box-shadow:0 2px 5px #0004,inset 0 1px #fff7}
+.rec-btn i{width:44px;height:44px;border-radius:50%;background:var(--rec);transition:.15s}.rec-btn.on i{border-radius:7px;width:32px;height:32px}
+.rec-hint{color:var(--soft);margin:14px 0}
+.rec-opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;text-align:left;font-size:14px}
+.rec-done{margin:24px auto 0;padding-top:20px;border-top:1px solid var(--rule);max-width:520px;text-align:left}
+.rec-done label{width:100%;font-size:14px}.rec-done audio{width:100%;margin:12px 0}.rec-done div{display:flex;gap:10px;flex-wrap:wrap}

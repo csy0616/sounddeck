@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>SoundDeck 음악 스튜디오</title>
+  <meta name="claude:search" content="브라우저 안에서 쓰는 음악 보관함 겸 오디오 스튜디오. 내 음악 파일을 불러와 앨범 커버, 가사, 발매일, 트랙 번호, 플레이리스트를 편집하고, 파형을 보며 자르고, 템포와 키, 좌우 음향, 8D와 헤드폰 공간 음향, 이퀄라이저를 조절해 MP3로 저장한다. 녹음과 MP4 변환도 된다. 커버가 넘어가는 옛 데스크톱 음악 플레이어 느낌의 화면.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="<%= base %>images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= base %>vendor/bootstrap.min.css">
+  <% for (const name of ['common', 'library', 'studio', 'recorder', 'converter', 'responsive']) { %><link rel="stylesheet" href="<%= base %>css/<%= name %>.css">
+  <% } %>
+  <script src="<%= base %>js/theme.js"></script>
+</head>

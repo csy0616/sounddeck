@@ -1,0 +1,47 @@
+<section class="view" id="view-studio" hidden>
+  <div class="empty" id="studioEmpty"><h1>스튜디오</h1><p>보관함에서 곡을 고르면 여기서 자르고 소리를 바꿀 수 있어요.</p><a class="btn btn-metal" href="#songs">노래 고르기</a></div>
+  <div id="studioBody" hidden>
+    <div class="st-head">
+      <img id="stCover" alt="">
+      <div class="st-name"><h1 id="stTitle"></h1><p id="stSub"></p></div>
+      <div class="st-out">
+        <button class="btn btn-metal" id="stReset">원본으로</button>
+        <button class="btn btn-metal" id="stCopy">새 곡으로 저장</button>
+        <button class="btn btn-primary" id="stExport">MP3로 내보내기</button>
+      </div>
+    </div>
+    <div class="deck">
+      <canvas id="overview" height="44" aria-label="전체 파형"></canvas>
+      <canvas id="wave" height="220" tabindex="0" aria-label="파형. 드래그해서 구간을 고르세요"></canvas>
+      <div class="deck-busy" id="stBusy" hidden><span class="spinner-border spinner-border-sm"></span> <span id="stBusyText">처리 중</span></div>
+    </div>
+    <div class="edit-bar">
+      <div class="grp">
+        <button class="tbtn big" id="stPlay" aria-label="재생"><svg><use href="#i-play"/></svg></button>
+        <label class="chk"><input type="checkbox" id="stLoop"> 구간 반복</label>
+      </div>
+      <div class="grp times">
+        <label>시작 <input id="selA" inputmode="decimal" value="0:00.00"></label>
+        <label>끝 <input id="selB" inputmode="decimal" value="0:00.00"></label>
+        <button class="btn btn-sm btn-metal" data-ed="all">전체</button>
+      </div>
+      <div class="grp">
+        <label class="zoom">확대 <input type="range" id="zoom" min="0" max="100" value="0"></label>
+      </div>
+      <div class="grp">
+        <button class="btn btn-sm btn-metal" id="undo" aria-label="되돌리기"><svg><use href="#i-undo"/></svg></button>
+        <button class="btn btn-sm btn-metal" id="redo" aria-label="다시 실행"><svg><use href="#i-redo"/></svg></button>
+      </div>
+    </div>
+    <div class="edit-ops" id="editOps">
+      <button data-ed="trim">선택만 남기기</button><button data-ed="delete">선택 삭제</button><button data-ed="copy">복사</button><button data-ed="paste">붙여넣기</button><button data-ed="silence">무음</button><button data-ed="fadein">페이드 인</button><button data-ed="fadeout">페이드 아웃</button><button data-ed="louder">크게</button><button data-ed="quieter">작게</button><button data-ed="normalize">볼륨 맞추기</button><button data-ed="reverse">거꾸로</button><button data-ed="append">다른 소리 이어붙이기</button>
+      <input type="file" id="appendFile" accept="audio/*,video/*" hidden>
+    </div>
+    <div class="presets"><h2>한 번에 적용</h2><div id="presets"></div></div>
+    <div class="racks">
+      <fieldset class="rack" id="rackTempo"><legend>템포와 키</legend></fieldset>
+      <fieldset class="rack" id="rackStereo"><legend>좌우와 입체감</legend></fieldset>
+      <fieldset class="rack wide" id="rackTone"><legend>음질</legend></fieldset>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+<section class="view" id="view-library">
+  <div class="flow" id="flow" tabindex="0" role="listbox" aria-label="앨범 커버 넘겨보기">
+    <div class="flow-stage" id="flowStage"></div>
+    <div class="flow-cap"><strong id="flowTitle"></strong><span id="flowArtist"></span></div>
+    <input type="range" id="flowRange" min="0" value="0" aria-label="앨범 넘기기">
+  </div>
+  <div class="lib-head">
+    <h1 id="libTitle">노래</h1>
+    <span id="libMeta"></span>
+    <div class="lib-actions" id="libActions"></div>
+  </div>
+  <input type="search" class="search m-search" id="searchMobile" placeholder="보관함 검색" aria-label="보관함 검색">
+  <div class="lib-body">
+    <div class="lib-list">
+      <div class="table-wrap" id="songTable"></div>
+      <div class="album-grid" id="albumGrid" hidden></div>
+    </div>
+    <aside class="lyrics" id="lyricsPane" hidden>
+      <header><h2>가사</h2><button class="linkish" id="lyricsEdit">편집</button></header>
+      <div id="lyricsText"></div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,8 @@
+/* MP3 변환 */
+.drop{width:100%;margin:16px 0;padding:38px 20px;border:2px dashed var(--metal-line);border-radius:10px;background:var(--stripe);display:grid;justify-items:center;gap:8px}
+.drop svg{width:40px;height:40px;color:var(--pick)}.drop span{color:var(--soft);font-size:14px}.drop.over{border-color:var(--pick);background:color-mix(in srgb,var(--pick) 14%,var(--ground))}
+.conv-opts{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.conv-opts label{flex:1 1 240px;font-size:14px}
+.conv-list{list-style:none;padding:0;margin:18px 0}
+.conv-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}
+.conv-list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conv-list small{font-size:13.5px;color:var(--soft)}.conv-list .bad{color:var(--rec)}
+.conv-list .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

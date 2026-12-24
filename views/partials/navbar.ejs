@@ -1,0 +1,24 @@
+<header class="toolbar">
+  <button class="btn-menu d-md-none" id="menuBtn" aria-label="메뉴 열기"><svg><use href="#i-list"/></svg></button>
+  <div class="transport">
+    <button class="tbtn" id="prevBtn" aria-label="이전 곡"><svg><use href="#i-prev"/></svg></button>
+    <button class="tbtn big" id="playBtn" aria-label="재생"><svg><use href="#i-play"/></svg></button>
+    <button class="tbtn" id="nextBtn" aria-label="다음 곡"><svg><use href="#i-next"/></svg></button>
+    <label class="vol"><svg><use href="#i-vol"/></svg><input type="range" id="volume" min="0" max="1" step="0.01" value="0.85" aria-label="볼륨"></label>
+  </div>
+  <div class="lcd" id="lcd">
+    <img id="lcdCover" alt="" hidden>
+    <button class="lbtn" id="shuffleBtn" aria-pressed="false" aria-label="무작위 재생"><svg><use href="#i-shuffle"/></svg></button>
+    <div class="lcd-mid">
+      <div class="lcd-title" id="lcdTitle">SoundDeck</div>
+      <div class="lcd-sub" id="lcdSub">곡을 두 번 누르면 재생돼요</div>
+      <div class="lcd-bar"><span id="lcdNow">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="lcdLeft">0:00</span></div>
+    </div>
+    <button class="lbtn" id="repeatBtn" aria-label="반복: 끔"><svg><use href="#i-repeat"/></svg><b></b></button>
+  </div>
+  <div class="tools">
+    <button class="tool-lyrics" id="lyricsBtn" aria-pressed="false" aria-label="가사 보기"><svg><use href="#i-lyrics"/></svg></button>
+    <input type="search" class="search" id="search" placeholder="보관함 검색" aria-label="보관함 검색">
+    <button class="login" id="loginBtn"><svg><use href="#i-user"/></svg><span id="loginLabel">로그인</span></button>
+  </div>
+</header>

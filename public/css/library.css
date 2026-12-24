@@ -1,0 +1,43 @@
+/* 보관함: 커버 플로, 노래 표, 앨범, 가사 */
+/* 커버 플로 */
+#view-library{display:flex;flex-direction:column;overflow:hidden}
+.flow{position:relative;flex:none;height:min(40vh,340px);background:#08090a;color:#fff;overflow:hidden;perspective:900px;touch-action:pan-y;user-select:none;--s:min(23vh,196px)}
+.flow-stage{position:absolute;left:50%;top:22px;height:var(--s);transform-style:preserve-3d}
+.flow-item{position:absolute;left:calc(var(--s)/-2);width:var(--s);height:var(--s);padding:0;border:0;background:none;transition:transform .38s cubic-bezier(.2,.7,.2,1);-webkit-box-reflect:below 1px linear-gradient(transparent 62%,#ffffff52)}
+.flow-item img{width:100%;height:100%;object-fit:cover;display:block}
+.flow-cap{position:absolute;bottom:34px;left:0;right:0;text-align:center;line-height:1.35;pointer-events:none;text-shadow:0 1px 6px #000,0 0 12px #000}
+.flow-cap strong{display:block;font-size:16px}.flow-cap span{font-size:14px;color:#c3c7cc}
+.flow input{position:absolute;bottom:9px;left:25%;width:50%;accent-color:#b9bdc3}
+@media(prefers-reduced-motion:reduce){.flow-item{transition:none}}
+
+.lib-head{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.lib-head>span{color:var(--soft);font-size:14px}
+.lib-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.lib-body{flex:1;display:flex;min-height:0}
+.lib-list{flex:1;overflow-y:auto}
+.songs{width:100%;border-collapse:collapse;font-size:14.5px}
+.songs th{position:sticky;top:0;background:linear-gradient(var(--metal-1),var(--metal-2));color:var(--metal-ink);font-size:13px;font-weight:600;text-align:left;padding:0;border-bottom:1px solid var(--metal-line);z-index:1;white-space:nowrap}
+.songs th button{all:unset;display:block;padding:6px 10px;cursor:pointer;box-sizing:border-box;width:100%}
+.songs th button:focus-visible{outline:2px solid var(--pick);outline-offset:-2px}
+.songs th[aria-sort] button::after{content:" ▲";font-size:10px}.songs th[aria-sort=descending] button::after{content:" ▼"}
+.songs td{padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;cursor:default}
+.songs tbody tr:nth-child(even){background:var(--stripe)}
+.songs tbody tr.sel{background:linear-gradient(var(--pick),var(--pick-2));color:#fff}
+.songs tbody tr.dropline{box-shadow:inset 0 2px var(--pick)}
+.songs .num{text-align:right;font-variant-numeric:tabular-nums;width:52px}
+.songs .t{display:flex;align-items:center;gap:10px}.songs .t img{width:32px;height:32px;border-radius:3px;object-fit:cover}
+.songs .t span{overflow:hidden;text-overflow:ellipsis}
+.songs .t i,.m-search{display:none}
+.songs .t small{font-size:13px;opacity:.75;border:1px solid;border-radius:4px;padding:0 5px}
+.songs .act{width:44px;padding:0 6px;overflow:visible}
+.songs .act button{border:0;background:none;padding:6px 10px;font-weight:700;letter-spacing:1px}
+.songs .now svg{width:14px;height:14px}
+.dropdown-menu{font-size:14.5px;--bs-dropdown-link-active-bg:var(--pick)}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px;padding:18px}
+.album-grid button{background:none;border:0;padding:0;text-align:left;line-height:1.35;font-size:14.5px}
+.album-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 2px 8px #0004;margin-bottom:8px}
+.album-grid strong,.album-grid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.album-grid span{color:var(--soft);font-size:13.5px}
+.lyrics{width:290px;flex:none;border-left:1px solid var(--rule);padding:14px 18px;overflow-y:auto;font-size:16px;line-height:1.75}
+.lyrics header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.lyrics p{margin:0;min-height:1em;white-space:pre-wrap}.lyrics p[data-t]{color:var(--soft);cursor:pointer}.lyrics p.on{color:var(--ink);font-weight:700}
+.empty{padding:9vh 24px;text-align:center}.empty p{color:var(--soft);margin:8px auto 18px;max-width:34em}

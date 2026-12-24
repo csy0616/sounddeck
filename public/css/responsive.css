@@ -1,0 +1,26 @@
+/* 화면 크기별 조정. 다른 CSS보다 뒤에 불러온다 */
+@media(max-width:1080px){
+  .toolbar{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.vol{display:none}.search{max-width:120px}
+  .c-genre,.c-cat{display:none}
+}
+@media(max-width:767px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .toolbar{grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px;gap:8px}
+  .btn-menu{height:44px;width:44px;justify-content:center;padding:0;order:0}
+  .transport{order:1;justify-content:center}.tools{order:2}.search{display:none}
+  .login,.tool-lyrics{height:44px}.lcd{order:3;grid-column:1/-1}
+  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;transform:translateX(-102%);transition:transform .2s}
+  .side a{padding-block:11px}
+  .side.open{transform:none;box-shadow:0 0 40px #0008}.side.open+.side-shade{display:block;position:fixed;inset:0;background:#0007;z-index:39}
+  .flow{height:236px;--s:140px}.flow input{left:12%;width:76%}
+  .c-artist,.c-album,.c-date,.c-no{display:none}
+  .songs .t img{width:40px;height:40px}
+  .songs .t i{display:block;font-style:normal;font-size:13px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+  .m-search{display:block;flex:none;max-width:none;height:40px;margin:10px 14px;font-size:16px}
+  .lyrics{position:absolute;inset:0;width:auto;background:var(--ground);z-index:3;border:0}.lib-body{position:relative}
+  .racks,.cols{grid-template-columns:minmax(0,1fr)}
+  .info{grid-template-columns:minmax(0,1fr)}.info-cover{max-width:200px}
+  .eq input{width:20px}.eq{gap:0}.eq output{font-size:13px}
+  .knob{grid-template-columns:88px minmax(0,1fr) 66px;gap:8px}
+  .edit-ops{flex-wrap:nowrap;overflow-x:auto}.edit-ops button{flex:none}
+}
