@@ -131,7 +131,7 @@ export function initRecorder() {
   $('#recPause').onclick = pause;
   $('#recDrop').onclick = drop;
   $('#recFileBtn').onclick = () => $('#recFile').click();
-  $('#recFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) receive(f); };
+  $('#recFile').onchange = (e) => { const f = e.target.files[0]; if (f) receive(f); };
   const lock = async (button, fn) => { button.disabled = true; try { await fn(); } catch (err) { toast(err.message, true); } finally { button.disabled = false; } };
   $('#recMp3').onclick = (e) => lock(e.currentTarget, async () => {
     const t = await keep();
@@ -140,6 +140,6 @@ export function initRecorder() {
     window.lastExport = file;
     if (await saveFile(`${safeName(t.title)}.${kind}`, file)) toast('파일로 저장했고 보관함에도 넣었어요.');
   });
-  $('#recEdit').onclick = (e) => lock(e.currentTarget, async () => { const t = await keep(); drop(); await openStudio(t); });
+  for (const [id, view] of [['#recEdit', 'wave'], ['#recTune', 'tune']]) $(id).onclick = (e) => lock(e.currentTarget, async () => { const t = await keep(); drop(); await openStudio(t, view); });
   addEventListener('beforeunload', (e) => { if (rec || (take && !take.track)) e.preventDefault(); });
 }

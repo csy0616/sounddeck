@@ -37,6 +37,9 @@ async function send() {
     else await api('DELETE', `${kind === 'track-delete' ? 'tracks' : 'playlists'}/${item.id}`);
     if (queue.get(key) === entry) queue.delete(key);
   }
+  // 안 쓰는 커버는 서버에서 지워질 수 있으니, 되돌리기로 다시 쓰게 되면 새로 보낸다.
+  const used = new Set([...store.tracks.values()].map((t) => t.coverId));
+  sent.forEach((id) => { if (!used.has(id)) sent.delete(id); });
   await store.setKv('queue', [...queue.values()].map((q) => ({ kind: q.kind, item: { id: q.item.id } })));
 }
 const sent = new Set();
@@ -56,9 +59,9 @@ export async function pullAll() {
   const remote = await api('GET', 'library');
   const keepRemote = (map, list) => list.filter((r) => !map.has(r.id) || map.get(r.id).updatedAt < r.updatedAt);
   const fresh = keepRemote(store.tracks, remote.tracks);
-  for (const t of fresh) if (t.coverId && !await store.getBlob(t.coverId)) {
-    const res = await fetch(`${base}api/covers/${t.coverId}`);
-    if (res.ok) await store.putBlob(await res.blob(), t.coverId);
+  for (const id of new Set(fresh.flatMap((t) => [t.coverId, t.origin?.coverId]))) if (id && !await store.getBlob(id)) {
+    const res = await fetch(`${base}api/covers/${id}`);
+    if (res.ok) await store.putBlob(await res.blob(), id);
   }
   await Promise.all(fresh.map((t) => t.coverId && store.loadCover(t.coverId)));
   await store.saveTracks(fresh, { touch: false, quiet: true });

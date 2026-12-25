@@ -5,37 +5,36 @@ import { initLibrary, renderLibrary, lib } from './ui/library.js';
 import { initInfo } from './ui/info.js';
 import { initTransport } from './ui/transport.js';
 import { initStudio, showStudio } from './ui/studio.js';
+import { initMix, leaveMix, showMix } from './ui/mix.js';
 import { initExport } from './ui/export.js';
 import { initRecorder } from './ui/recorder.js';
 import { initConverter } from './ui/converter.js';
 import { initImport } from './ui/import.js';
 import { initAuth, restoreSession } from './ui/auth.js';
+import { initShortcuts } from './ui/shortcuts.js';
 import { player } from './audio/player.js';
 
-const VIEWS = { songs: 'library', albums: 'library', studio: 'studio', record: 'record', convert: 'convert' };
+const VIEWS = { songs: 'library', albums: 'library', studio: 'studio', mix: 'mix', record: 'record', convert: 'convert' };
 
 function route() {
   const view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'songs';
+  if (document.body.dataset.view === 'mix' && view !== 'mix') leaveMix();
   document.body.dataset.view = view;
   if (view === 'songs' || view === 'albums') { lib.view = view; if (view === 'albums') lib.playlist = null; renderLibrary(); }
   $$('.view').forEach((el) => { el.hidden = el.id !== `view-${VIEWS[view]}`; });
   $$('.side a[data-view]').forEach((a) => a.classList.toggle('on', a.dataset.view === view && !(view === 'songs' && lib.playlist)));
   $('#side').classList.remove('open');
   if (view === 'studio') showStudio();
+  if (view === 'mix') showMix();
 }
 
 async function boot() {
-  initLibrary(); initInfo(); initTransport(); initStudio(); initExport(); initRecorder(); initConverter(); initImport(); initAuth();
-  $$('.side a[data-view]').forEach((a) => a.addEventListener('click', () => { lib.playlist = null; if (location.hash === a.hash) route(); }));
+  initLibrary(); initInfo(); initTransport(); initStudio(); initMix(); initExport(); initRecorder(); initConverter(); initImport(); initAuth(); initShortcuts();
+  $$('.side a[data-view]').forEach((a) => a.addEventListener('click', () => { lib.playlist = null; lib.album = null; if (location.hash === a.hash) route(); }));
   $('#playlists').addEventListener('click', () => setTimeout(route));
   $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
   $('#sideShade').onclick = () => $('#side').classList.remove('open');
   addEventListener('hashchange', route);
-  addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || e.target.closest('input,textarea,select,button,a,.modal,audio')) return;
-    e.preventDefault();
-    $('#playBtn').click();
-  });
   const user = hasServer ? await restoreSession() : null;
   const kept = await store.openLibrary(user);
   if (!user && !store.tracks.size && !(await store.getKv('seeded'))) {

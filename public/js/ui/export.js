@@ -5,16 +5,17 @@ import { encodeMp3, encodeWav, tagMp3 } from '../audio/codec.js';
 import { trackCover } from '../covers.js';
 
 let track = null;
+let source = null; // 작업실에서 열었을 때 소리를 만드는 함수
 const modal = () => bootstrap.Modal.getOrCreateInstance('#exportModal');
-const plain = (t) => !t.studio || (!t.studio.segs && JSON.stringify(t.studio.fx) === '{}');
+const plain = (t) => !t.studio || (!t.studio.segs && !t.studio.tune && JSON.stringify(t.studio.fx) === '{}');
 
 export async function coverBytes(t) {
   const blob = t.coverId ? await store.getBlob(t.coverId) : null;
   return blob ? blob.arrayBuffer() : (await (await fetch(trackCover(t))).arrayBuffer());
 }
 
-export async function openExport(t) {
-  track = t;
+export async function openExport(t, make = null) {
+  track = t; source = make;
   $('#exName').value = [t.artist, t.title].filter(Boolean).join(' - ');
   const blob = t.audioId && !t.studio ? await store.getBlob(t.audioId) : null;
   $('#exFormat option[value=original]')?.remove();
@@ -41,9 +42,9 @@ export function initExport() {
       let file;
       if (kind === 'original') file = tagMp3(await (await store.getBlob(track.audioId)).arrayBuffer(), track, await coverBytes(track));
       else {
-        if (player.project?.track.id !== track.id) await player.load(track);
+        if (!source && player.project?.track.id !== track.id) await player.load(track);
         bar(0.1);
-        const out = await renderProject(player.project);
+        const out = source ? await source() : await renderProject(player.project);
         bar(0.35);
         file = kind === 'wav' ? new Blob([encodeWav(out, +value)], { type: 'audio/wav' }) : tagMp3(await encodeMp3(out, +value, (v) => bar(0.35 + v * 0.6)), track, await coverBytes(track));
       }

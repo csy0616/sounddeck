@@ -1,7 +1,8 @@
 // 곡 정보 편집. 여러 곡을 골랐을 때는 고친 칸만 모두에 적용한다.
-import { $, closeModal, esc, toast, fmt } from '../common.js';
+import { $, closeModal, esc, toast, fmt, submitForm } from '../common.js';
 import * as store from '../store.js';
 import { trackCover, resizeCover, drawnCover } from '../covers.js';
+import { editTracks, resetInfo } from './edits.js';
 import { player } from '../audio/player.js';
 
 const FIELDS = [['title', '제목', ''], ['artist', '아티스트', 'w3'], ['albumArtist', '앨범 아티스트', 'w3'], ['album', '앨범', ''], ['date', '발매일', 'w3', 'date'], ['genre', '장르', 'w3'],
@@ -24,13 +25,14 @@ export function openInfo(ids, focus) {
     const kind = type === 'date' && (!same || /^(\d{4}-\d\d-\d\d)?$/.test([...values][0])) ? 'date' : 'text';
     return `<label class="${cls}">${label}<input class="form-control" id="f-${key}" type="${kind}" data-key="${key}" value="${same ? esc([...values][0]) : ''}" placeholder="${same ? '' : '여러 값'}" ${/No$|Total|disc$/.test(key) && key !== 'catalogNo' ? 'inputmode="numeric"' : ''}></label>`;
   }).join('');
-  $('.info-lyrics').hidden = many;
+  $('div.info-lyrics').hidden = many;
+  $('#infoMany').hidden = !many;
   $('#f-lyrics').value = many ? '' : editing[0].lyrics;
   $('#stampBtn').hidden = player.project?.track.id !== editing[0].id;
   $('#coverAlbum').closest('label').hidden = !many && !editing[0].album;
   preview(trackCover(editing[0]));
   modal().show();
-  $('#infoModal').addEventListener('shown.bs.modal', () => $(focus === 'lyrics' ? '#f-lyrics' : '#f-title').focus(), { once: true });
+  $('#infoModal').addEventListener('shown.bs.modal', () => $(focus === 'lyrics' ? '#f-lyrics' : many ? '#f-album' : '#f-title').focus(), { once: true });
 }
 
 async function useCover(file) {
@@ -40,12 +42,13 @@ async function useCover(file) {
 
 export function initInfo() {
   $('#coverPick').onclick = () => $('#coverFile').click();
-  $('#coverFile').onchange = (e) => { useCover(e.target.files[0]); e.target.value = ''; };
+  $('#coverFile').onchange = (e) => { useCover(e.target.files[0]); };
   $('#coverClear').onclick = () => { cover = null; preview(drawnCover(store.albumKey(editing[0]))); };
   const box = $('#infoModal');
   box.addEventListener('paste', (e) => useCover([...e.clipboardData.files][0]));
   box.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); });
   box.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); useCover(e.dataTransfer.files[0]); });
+  box.addEventListener('keydown', (e) => { if (e.code === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitForm($('#infoForm')); } });
   $('#stampBtn').onclick = () => {
     const area = $('#f-lyrics');
     const start = area.value.lastIndexOf('\n', area.selectionStart - 1) + 1;
@@ -57,6 +60,7 @@ export function initInfo() {
     if (after >= 0) area.setSelectionRange(after + 1, after + 1);
     area.focus();
   };
+  $('#infoReset').onclick = async () => { try { await resetInfo(editing.map((t) => t.id)); closeModal('#infoModal'); } catch (err) { toast(err.message, true); } };
   $('#infoForm').onsubmit = async (e) => {
     e.preventDefault();
     const patch = {};
@@ -68,19 +72,16 @@ export function initInfo() {
     if (editing.length === 1) patch.lyrics = $('#f-lyrics').value.replace(/\r/g, '').trimEnd();
     try {
       const keys = new Set(editing.map(store.albumKey));
-      editing.forEach((t) => Object.assign(t, patch));
-      let touched = [...editing];
-      if (cover !== undefined) {
-        const id = cover ? await store.putBlob(cover) : null;
-        if (id) await store.loadCover(id);
-        if ($('#coverAlbum').checked) editing.forEach((t) => keys.add(store.albumKey(t)));
-        const targets = $('#coverAlbum').checked ? [...store.tracks.values()].filter((t) => editing.includes(t) || keys.has(store.albumKey(t))) : editing;
-        targets.forEach((t) => { t.coverId = id; });
-        touched = [...new Set([...touched, ...targets])];
-      }
-      await store.saveTracks(touched);
+      const id = cover ? await store.putBlob(cover) : null;
+      if (id) await store.loadCover(id);
+      const wide = cover !== undefined && $('#coverAlbum').checked;
+      if (wide) editing.forEach((t) => keys.add(store.albumKey({ ...t, ...patch })));
+      const targets = wide ? [...store.tracks.values()].filter((t) => editing.includes(t) || keys.has(store.albumKey(t))) : editing;
+      await editTracks(targets, () => {
+        editing.forEach((t) => Object.assign(t, patch));
+        if (cover !== undefined) targets.forEach((t) => { t.coverId = id; });
+      });
       closeModal('#infoModal');
-      if (editing.some((t) => t.id === player.project?.track.id)) player.dispatchEvent(new Event('load'));
     } catch (err) { toast(err.message, true); }
   };
 }

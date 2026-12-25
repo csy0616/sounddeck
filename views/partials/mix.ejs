@@ -1,0 +1,46 @@
+<section class="view" id="view-mix" hidden>
+  <div class="mix">
+    <div class="mix-bar">
+      <div class="grp">
+        <select class="form-select form-select-sm" id="mixList" aria-label="작업 고르기"></select>
+        <div class="dropdown"><button class="btn btn-sm btn-metal dropdown-toggle" data-bs-toggle="dropdown">작업</button>
+          <ul class="dropdown-menu"><li><button class="dropdown-item" data-mix="new">새 작업</button></li><li><button class="dropdown-item" data-mix="rename">이름 바꾸기</button></li><li><button class="dropdown-item" data-mix="sample">샘플로 채운 작업 만들기</button></li><li><button class="dropdown-item" data-mix="remove">이 작업 지우기</button></li></ul></div>
+      </div>
+      <div class="grp">
+        <button class="tbtn" id="mixHome" aria-label="처음으로"><svg><use href="#i-prev"/></svg></button>
+        <button class="tbtn big" id="mixPlay" aria-label="재생"><svg><use href="#i-play"/></svg></button>
+        <button class="tbtn mix-rec" id="mixRec" aria-label="고른 트랙에 녹음"><svg><use href="#i-rec"/></svg></button>
+        <button class="tbtn mix-toggle" id="mixLoop" aria-pressed="false" aria-label="구간 반복"><svg><use href="#i-repeat"/></svg></button>
+        <button class="tbtn mix-toggle" id="mixClick" aria-pressed="false" aria-label="메트로놈"><svg><use href="#i-metro"/></svg></button>
+      </div>
+      <div class="mix-lcd"><output id="mixBars">1.1</output><output id="mixTime">0:00.00</output><label>BPM <input type="number" id="mixBpm" min="20" max="400" step="0.1"></label><label><select id="mixNum" aria-label="박자"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="6">6/8</option></select></label><button type="button" id="mixFindBpm">BPM 찾기</button></div>
+      <label class="grp mix-master">전체 볼륨 <input type="range" id="mixVol" min="-24" max="6" step="0.5"><span class="meter two" id="mixMeter"><i></i><i></i></span></label>
+      <div class="grp ms-auto">
+        <div class="dropdown"><button class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown">내보내기</button>
+          <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-mix="export">한 곡으로 내보내기 (MP3, WAV)</button></li><li><button class="dropdown-item" data-mix="library">보관함에 새 곡으로 넣기</button></li><li><button class="dropdown-item" data-mix="stems">트랙마다 따로 저장 (WAV 묶음)</button></li></ul></div>
+      </div>
+    </div>
+    <div class="mix-ops">
+      <button id="mixUndo" aria-label="되돌리기"><svg><use href="#i-undo"/></svg></button><button id="mixRedo" aria-label="다시 실행"><svg><use href="#i-redo"/></svg></button><span class="gap"></span>
+      <button data-mix="files">파일 넣기</button><button data-mix="pick">보관함에서</button><span class="gap"></span>
+      <button data-op="split">나누기</button><button data-op="cut">잘라내기</button><button data-op="copy">복사</button><button data-op="paste">붙여넣기</button><button data-op="double">복제</button><button data-op="remove">지우기</button><span class="dropdown"><button class="dropdown-toggle" data-bs-toggle="dropdown">클립</button><ul class="dropdown-menu"><li><button class="dropdown-item" data-op="fade">페이드 넣기</button></li><li><button class="dropdown-item" data-op="cross">크로스페이드로 잇기</button></li><li><button class="dropdown-item" data-op="join">나눈 클립 합치기</button></li><li><button class="dropdown-item" data-op="mute">끄고 켜기</button></li></ul></span><span class="gap"></span>
+      <label>맞춤 <select id="mixSnap"><option value="bar">마디</option><option value="beat" selected>박</option><option value="half">반 박</option><option value="quarter">1/4박</option><option value="off">자유롭게</option></select></label>
+      <label>조절선 <select id="mixLine"><option value="">숨김</option><option value="vol">볼륨</option><option value="pan">좌우</option><option value="echo">에코 양</option><option value="verb">울림 양</option></select></label>
+      <label>확대 <input type="range" id="mixZoom" min="0" max="100"></label>
+      <label>높이 <input type="range" id="mixTall" min="56" max="180" value="72"></label>
+      <input type="file" id="mixFile" multiple accept="audio/*,video/*" hidden>
+    </div>
+    <div class="mix-arrange" id="mixArrange">
+      <div class="mix-heads"><div class="mix-corner"><button class="linkish" id="mixAddTrack">트랙 추가</button></div><div id="mixHeads"></div></div>
+      <div class="mix-lanes" id="mixLanes"><canvas id="mixRuler" height="30" aria-label="시간 눈금. 누르면 재생 위치를 옮기고, 끌면 구간을 골라요"></canvas><canvas id="mixCanvas" tabindex="0" aria-label="트랙과 클립"></canvas><div class="mix-now" id="mixNow"></div></div>
+      <div class="mix-empty" id="mixEmpty"><h1>여러 소리를 한 번에 편집하세요</h1><p>보컬, 기타, 드럼처럼 따로 녹음한 파일을 한꺼번에 끌어다 놓으면 파일마다 트랙이 하나씩 생겨요.</p><div><button class="btn btn-primary" data-mix="files">소리 파일 넣기</button> <button class="btn btn-metal" data-mix="pick">보관함에서 넣기</button> <button class="btn btn-metal" data-mix="sample">샘플로 시작하기</button></div></div>
+      <div class="deck-busy" id="mixBusy" hidden><span class="spinner-border spinner-border-sm"></span> <span></span></div>
+    </div>
+    <div class="mix-scroll" id="mixScroll" tabindex="-1"><div></div></div>
+    <div class="mix-panel" id="mixPanel">
+      <div class="mix-tabs"><div class="seg m-0" id="mixTabs"><button type="button" data-v="clip">클립</button><button type="button" data-v="vocal">보컬 정리</button><button type="button" data-v="tone">소리</button><button type="button" data-v="space">울림과 에코</button><button type="button" data-v="line">볼륨선</button><button type="button" data-v="rec">녹음 설정</button></div><strong id="mixTarget"></strong><button class="linkish ms-auto" id="mixFold">접기</button></div>
+      <div class="mix-body" id="mixBody"></div>
+    </div>
+  </div>
+  <ul class="dropdown-menu" id="mixMenu"></ul>
+</section>

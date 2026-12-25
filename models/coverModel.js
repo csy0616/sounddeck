@@ -8,6 +8,6 @@ export async function find(userId, id) {
   return row?.image;
 }
 
-// 어떤 곡도 쓰지 않는 커버를 지운다.
+// 어떤 곡도 쓰지 않는 커버를 지운다. 되돌릴 때 필요한 처음 커버(extra의 origin)는 남긴다.
 export const removeUnused = (userId) =>
-  pool.execute('DELETE FROM covers WHERE user_id = ? AND id NOT IN (SELECT cover_id FROM tracks WHERE user_id = ? AND cover_id IS NOT NULL)', [userId, userId]);
+  pool.execute('DELETE FROM covers WHERE user_id = ? AND id NOT IN (SELECT cover_id FROM tracks WHERE user_id = ? AND cover_id IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM tracks WHERE user_id = ? AND INSTR(extra, covers.id))', [userId, userId, userId]);

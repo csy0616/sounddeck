@@ -32,6 +32,7 @@ export function toast(message, bad = false) {
   el.className = `toast align-items-center ${bad ? 'text-bg-danger' : 'text-bg-dark'}`;
   el.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="닫기"></button></div>';
   $('.toast-body', el).textContent = message;
+  if (!bad) $$('#toasts .text-bg-dark').forEach((old) => old.remove()); // 안내가 쌓여 화면을 가리지 않게 새것만 둔다.
   $('#toasts').append(el);
   el.addEventListener('hidden.bs.toast', () => el.remove());
   new bootstrap.Toast(el, { delay: bad ? 7000 : 3500 }).show();
@@ -102,3 +103,17 @@ export function closeModal(target) {
   const hide = () => bootstrap.Modal.getOrCreateInstance(el).hide();
   if (opening.has(el)) el.addEventListener('shown.bs.modal', hide, { once: true }); else hide();
 }
+
+// 같은 파일을 다시 골라도 알아채게, 고르기 직전에 비운다. 고른 뒤에 비우면 아이폰이 임시 파일을 먼저 지울 수 있다.
+document.addEventListener('click', (e) => { if (e.target.type === 'file') e.target.value = ''; }, true);
+
+// 폼은 늘 스크립트로 처리한다. 폼 전송을 막아 둔 미리보기 창에서는 브라우저가 submit을 알려 주지 않아서 직접 알린다.
+export function submitForm(form) {
+  if (form.reportValidity()) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+}
+document.addEventListener('click', (e) => {
+  const button = e.target.closest?.('button');
+  if (!button?.form || button.type !== 'submit') return;
+  e.preventDefault();
+  submitForm(button.form);
+});

@@ -36,7 +36,7 @@ async function convert() {
 export function initConverter() {
   const drop = $('#convDrop');
   drop.onclick = () => $('#convFile').click();
-  $('#convFile').onchange = (e) => { add([...e.target.files]); e.target.value = ''; };
+  $('#convFile').onchange = (e) => { add([...e.target.files]); };
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   $('#view-convert').addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); add([...e.dataTransfer.files]); });

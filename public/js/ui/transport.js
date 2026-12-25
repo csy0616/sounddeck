@@ -7,6 +7,7 @@ export function initTransport() {
   const seek = $('#seek');
   let dragging = false;
   $('#playBtn').onclick = () => {
+    if (document.body.dataset.view === 'mix') return $('#mixPlay').click();
     if (player.project) return player.toggle();
     const id = [...lib.selected][0] || visible()[0]?.id;
     return id ? playTrack(id) : toast('먼저 음악을 넣어 주세요.');

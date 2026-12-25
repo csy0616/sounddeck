@@ -5,7 +5,9 @@
       <img id="stCover" alt="">
       <div class="st-name"><h1 id="stTitle"></h1><p id="stSub"></p></div>
       <div class="st-out">
-        <button class="btn btn-metal" id="stReset">원본으로</button>
+        <button class="btn btn-primary" id="stBack" hidden>작업실로 돌아가기</button>
+        <button class="btn btn-metal" id="stInfo">곡 정보</button>
+        <button class="btn btn-metal" id="stReset">원본으로 되돌리기</button>
         <button class="btn btn-metal" id="stCopy">새 곡으로 저장</button>
         <button class="btn btn-primary" id="stExport">MP3로 내보내기</button>
       </div>
@@ -13,14 +15,16 @@
     <div class="deck">
       <canvas id="overview" height="44" aria-label="전체 파형"></canvas>
       <canvas id="wave" height="220" tabindex="0" aria-label="파형. 드래그해서 구간을 고르세요"></canvas>
+      <canvas id="tune" height="360" aria-label="음정. 음표를 위아래로 끌어서 고치세요" hidden></canvas>
       <div class="deck-busy" id="stBusy" hidden><span class="spinner-border spinner-border-sm"></span> <span id="stBusyText">처리 중</span></div>
     </div>
     <div class="edit-bar">
+      <div class="seg" id="deckMode"><button type="button" data-v="wave">파형</button><button type="button" data-v="tune">음정</button></div>
       <div class="grp">
         <button class="tbtn big" id="stPlay" aria-label="재생"><svg><use href="#i-play"/></svg></button>
         <label class="chk"><input type="checkbox" id="stLoop"> 구간 반복</label>
       </div>
-      <div class="grp times">
+      <div class="grp times" id="timeFields">
         <label>시작 <input id="selA" inputmode="decimal" value="0:00.00"></label>
         <label>끝 <input id="selB" inputmode="decimal" value="0:00.00"></label>
         <button class="btn btn-sm btn-metal" data-ed="all">전체</button>
@@ -36,6 +40,39 @@
     <div class="edit-ops" id="editOps">
       <button data-ed="trim">선택만 남기기</button><button data-ed="delete">선택 삭제</button><button data-ed="copy">복사</button><button data-ed="paste">붙여넣기</button><button data-ed="silence">무음</button><button data-ed="fadein">페이드 인</button><button data-ed="fadeout">페이드 아웃</button><button data-ed="louder">크게</button><button data-ed="quieter">작게</button><button data-ed="normalize">볼륨 맞추기</button><button data-ed="reverse">거꾸로</button><button data-ed="append">다른 소리 이어붙이기</button>
       <input type="file" id="appendFile" accept="audio/*,video/*" hidden>
+    </div>
+    <div class="tune-bar" id="tuneBar" hidden>
+      <p id="tuneInfo" role="status">음정을 찾는 중이에요.</p>
+      <div class="tune-row mb-2">
+        <span>끌기</span><div class="seg m-0" id="tuneHandling"><button type="button" data-v="step">반음씩</button><button type="button" data-v="free">자유롭게</button><button type="button" data-v="fine">세밀하게</button></div>
+        <label>음 높이 확대 <input type="range" id="tuneZoom" min="0" max="100" value="0"></label>
+      </div>
+      <div class="tune-row">
+        <label>조 <select class="form-select form-select-sm" id="tuneKey"></select></label>
+        <button type="button" class="linkish" id="tuneKeyFind">조 자동으로 찾기</button>
+        <label>맞추는 세기 <input type="range" id="tunePower" min="0" max="100" value="100"><output id="tunePowerOut"></output></label>
+        <label>떨림 줄이기 <input type="range" id="tuneCalm" min="0" max="100" value="0"><output id="tuneCalmOut"></output></label>
+        <button type="button" class="btn btn-sm btn-primary" id="tuneAuto">전체 자동으로 맞추기</button>
+        <button type="button" class="btn btn-sm btn-metal" id="tuneVib">긴 음에 바이브레이션 넣기</button>
+      </div>
+      <fieldset class="tune-row tune-fine" id="tuneFine" disabled>
+        <legend>고른 음표 미세 조정</legend>
+        <div>음 <button type="button" class="btn btn-sm btn-metal" data-fine="cent" data-by="-10" aria-label="10센트 내리기">−10</button><button type="button" class="btn btn-sm btn-metal" data-fine="cent" data-by="-1" aria-label="1센트 내리기">−1</button><input type="number" id="fineCent" step="1" aria-label="부른 음에서 옮긴 센트"> 센트 <button type="button" class="btn btn-sm btn-metal" data-fine="cent" data-by="1" aria-label="1센트 올리기">+1</button><button type="button" class="btn btn-sm btn-metal" data-fine="cent" data-by="10" aria-label="10센트 올리기">+10</button></div>
+        <div>시작 <button type="button" class="btn btn-sm btn-metal" data-fine="start" data-by="-0.01" aria-label="0.01초 앞으로">−</button><input type="number" id="fineStart" step="0.01" min="0" aria-label="시작 시간(초)"> 초 <button type="button" class="btn btn-sm btn-metal" data-fine="start" data-by="0.01" aria-label="0.01초 뒤로">+</button></div>
+        <div>길이 <button type="button" class="btn btn-sm btn-metal" data-fine="len" data-by="-0.01" aria-label="0.01초 줄이기">−</button><input type="number" id="fineLen" step="0.01" min="0.06" aria-label="길이(초)"> 초 <button type="button" class="btn btn-sm btn-metal" data-fine="len" data-by="0.01" aria-label="0.01초 늘리기">+</button></div>
+        <label>원래 떨림 줄이기 <input type="range" id="fineCalm" min="0" max="100" value="0"><output id="fineCalmOut"></output></label>
+        <label>음 흐름 펴기 <input type="range" id="fineFlow" min="0" max="100" value="0"><output id="fineFlowOut"></output></label>
+        <label>떨림 고르게 <input type="range" id="fineEven" min="0" max="100" value="0"><output id="fineEvenOut"></output></label>
+        <span class="row-break"></span>
+        <label>바이브레이션 깊이 <input type="range" id="vibDepth" min="0" max="120" value="0"><output id="vibDepthOut"></output></label>
+        <label>빠르기 <input type="range" id="vibRate" min="3.5" max="8" step="0.1" value="5.5"><output id="vibRateOut"></output></label>
+        <label>떨기 시작 <input type="range" id="vibWait" min="0" max="1.5" step="0.05" value="0"><output id="vibWaitOut"></output></label>
+      </fieldset>
+      <div class="edit-ops">
+        <button type="button" id="tuneCopy">복사</button><button type="button" id="tuneCut">잘라내기</button><button type="button" id="tunePaste">붙여넣기</button><button type="button" id="tuneUp">반음 올리기</button><button type="button" id="tuneDown">반음 내리기</button><button type="button" id="tuneSplit">음표 나누기</button><button type="button" id="tuneCycles">떨림마다 나누기</button><button type="button" id="tuneJoin">음표 합치기</button><button type="button" id="tuneReset">음정 모두 원래대로</button>
+      </div>
+      <p class="fine">음에 들어가고 나올 때 미끄러지는 슬라이드는 떨림을 줄여도 그대로 남겨요. 조금씩 어긋난 음까지 모두 맞추면 로봇처럼 들릴 수 있으니, 들어 보면서 거슬리는 음만 고치세요.</p>
+      <p class="fine">음표를 끌면 위아래로는 음이, 옆으로는 나오는 때가 바뀌어요. 양쪽 끝을 끌면 길이가 바뀌어요. 옮기거나 붙여넣은 자리에 있던 소리는 덮어써요. 세밀하게를 고르면 끄는 것보다 여섯 배 천천히 움직여요. 음 높이를 확대했을 때는 왼쪽 음 이름을 끌어 위아래로 옮겨 볼 수 있어요. 더블클릭하면 가까운 음에 맞춰져요. 목소리 하나만 담긴 녹음에서 써 주세요. 반주가 섞인 노래는 음정을 제대로 찾지 못해요.</p>
     </div>
     <div class="presets"><h2>한 번에 적용</h2><div id="presets"></div></div>
     <div class="racks">

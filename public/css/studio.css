@@ -33,3 +33,23 @@
 .eq input{writing-mode:vertical-lr;direction:rtl;width:26px;height:130px;margin:4px auto}
 .eq output,.eq label{display:block;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+
+/* 음정 화면 */
+.deck,.st-head img,.edit-bar label{user-select:none}
+#tune{height:clamp(220px,42vh,360px);margin-top:6px;touch-action:none}
+.edit-bar .seg{margin:0;flex-wrap:nowrap}
+.tune-bar{padding:12px 18px 6px}.tune-bar .edit-ops{padding:10px 0}
+#tuneInfo{margin:0 0 10px;font-size:16px;font-weight:600}
+.tune-row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14.5px}
+.tune-row label{display:flex;gap:8px;align-items:center;white-space:nowrap}.tune-row input{width:120px}.tune-row select{width:auto}
+.tune-row output{min-width:42px;font-variant-numeric:tabular-nums;font-weight:600}
+.edit-ops button:disabled{opacity:.45}
+.tune-fine{margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--rule)}.tune-fine:disabled{opacity:.5}
+.tune-fine legend{float:none;width:100%;font-size:14.5px;font-weight:600;margin:0}
+.tune-fine>div{display:flex;gap:5px;align-items:center}.tune-fine .btn{min-width:38px;min-height:36px;touch-action:manipulation;user-select:none}
+.tune-fine input[type=number]{width:74px;height:36px;border:1px solid var(--rule);border-radius:5px;background:var(--ground);color:inherit;text-align:center}
+.row-break{flex-basis:100%;height:0;margin-top:-10px}
+/* 아래의 미세 조정을 만지는 동안에도 음표가 보이도록 음정 화면을 위에 붙여 둔다. */
+.deck.tuning{position:sticky;top:-54px;z-index:5}
+.tune-bar :is(button,input,select){scroll-margin-top:380px}
+@media(max-width:700px){#tune{height:240px}.tune-bar :is(button,input,select){scroll-margin-top:260px}}

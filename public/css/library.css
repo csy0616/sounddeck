@@ -41,3 +41,11 @@
 .lyrics header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .lyrics p{margin:0;min-height:1em;white-space:pre-wrap}.lyrics p[data-t]{color:var(--soft);cursor:pointer}.lyrics p.on{color:var(--ink);font-weight:700}
 .empty{padding:9vh 24px;text-align:center}.empty p{color:var(--soft);margin:8px auto 18px;max-width:34em}
+
+/* 표에서 바로 고치기, 앨범 화면, 오른쪽 버튼 메뉴 */
+.songs tr.sel td[data-key]:hover{cursor:text}
+.cell-input{width:100%;min-width:60px;height:26px;border:1px solid var(--pick-2);border-radius:3px;padding:0 6px;background:var(--ground);color:var(--ink);text-align:left}
+.t .cell-input{min-width:160px}
+.lib-cover{border:0;padding:0;background:none}.lib-cover img{width:56px;height:56px;border-radius:4px;object-fit:cover;display:block;box-shadow:0 2px 8px #0004}
+#rowMenu{position:fixed;z-index:1050;max-height:calc(100vh - 8px);overflow:auto}
+#flow,.songs thead,#albumGrid{user-select:none}

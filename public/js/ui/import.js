@@ -32,9 +32,9 @@ export async function importFiles(files) {
 
 async function backup() {
   const files = [];
-  const data = { version: 1, tracks: [...store.tracks.values()], playlists: [...store.playlists.values()] };
+  const data = { version: 1, tracks: [...store.tracks.values()], playlists: [...store.playlists.values()], songs: [...store.songs.values()] };
   files.push({ name: 'library.json', blob: new Blob([JSON.stringify(data)]) });
-  const ids = new Set(data.tracks.flatMap(store.blobIds));
+  const ids = new Set([...data.tracks.flatMap(store.blobIds), ...data.songs.flatMap(store.songBlobs)]);
   const types = {};
   for (const id of ids) { const blob = await store.getBlob(id); if (blob) { files.push({ name: `blobs/${id}`, blob }); types[id] = blob.type; } }
   files.push({ name: 'types.json', blob: new Blob([JSON.stringify(types)]) });
@@ -50,15 +50,16 @@ async function restore(file) {
   await Promise.all(data.tracks.map((t) => t.coverId && store.loadCover(t.coverId)));
   await store.saveTracks(data.tracks, { quiet: true });
   for (const p of data.playlists) await store.savePlaylist(p, { quiet: true });
+  for (const s of data.songs || []) await store.saveSong(s);
   store.events.dispatchEvent(new Event('change'));
   toast(`${data.tracks.length}곡을 복원했어요.`);
 }
 
 export function initImport() {
   $('#importBtn').onclick = () => $('#importFile').click();
-  $('#importFile').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; importFiles(files); };
+  $('#importFile').onchange = (e) => { const files = [...e.target.files]; importFiles(files); };
   const app = $('.app');
-  const isFile = (e) => e.dataTransfer?.types.includes('Files') && document.body.dataset.view !== 'convert';
+  const isFile = (e) => e.dataTransfer?.types.includes('Files') && !['convert', 'mix'].includes(document.body.dataset.view);
   let depth = 0;
   app.addEventListener('dragenter', (e) => { if (isFile(e)) { depth++; app.classList.add('dragging'); } });
   app.addEventListener('dragleave', (e) => { if (isFile(e) && --depth <= 0) { depth = 0; app.classList.remove('dragging'); } });
@@ -69,5 +70,5 @@ export function initImport() {
   const guard = (fn) => async (arg) => { const buttons = [$('#bkSave'), $('#bkLoad')]; buttons.forEach((b) => { b.disabled = true; }); try { await fn(arg); closeModal('#backupModal'); } catch (err) { toast(err.message, true); } finally { buttons.forEach((b) => { b.disabled = false; }); } };
   $('#bkSave').onclick = guard(() => backup());
   $('#bkLoad').onclick = () => $('#bkFile').click();
-  $('#bkFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) guard(restore)(f); };
+  $('#bkFile').onchange = (e) => { const f = e.target.files[0]; if (f) guard(restore)(f); };
 }

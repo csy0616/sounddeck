@@ -28,4 +28,8 @@ app.use(pageNotFound);
 app.use(errorHandler);
 
 const port = Number(process.env.PORT || 3000);
-export const server = app.listen(port, () => console.log(`SoundDeck: http://localhost:${server.address().port}`));
+export const server = app.listen(port, (err) => {
+  if (!err) return console.log(`SoundDeck: http://localhost:${server.address().port}`);
+  console.error(err.code === 'EADDRINUSE' ? `${port}번 포트를 이미 쓰고 있어요. 먼저 켜 둔 창에서 Ctrl+C를 누르거나 .env의 PORT를 바꿔 주세요.` : err.message);
+  return process.exit(1);
+});
